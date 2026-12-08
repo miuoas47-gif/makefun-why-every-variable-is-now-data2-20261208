@@ -51,18 +51,25 @@ def main():
     assert all(data2[name] == value for name, value in VARIABLES)
     assert len(data2) == len(VARIABLES)
 
+    # Report the proof instead of hard-coding it: the checks in the output
+    # are the comparisons themselves, so a silent regression would show up
+    # as a false value in result.json rather than a stale True.
+    checks = {
+        "every_variable_recoverable": all(
+            data2[name] == value for name, value in VARIABLES
+        ),
+        "no_variable_lost": len(data2) == len(VARIABLES),
+        "no_extra_keys": set(data2) == set(names),
+        "variable_count": len(VARIABLES),
+    }
+
     result = {
         "title": TITLE,
         "one_liner": ONE_LINER,
         "why": WHY,
         "variables": [[name, value] for name, value in VARIABLES],
         "data2": data2,
-        "checks": {
-            "every_variable_recoverable": True,
-            "no_variable_lost": True,
-            "no_extra_keys": True,
-            "variable_count": len(VARIABLES),
-        },
+        "checks": checks,
     }
 
     result_text = json.dumps(result, indent=2, sort_keys=True) + "\n"
